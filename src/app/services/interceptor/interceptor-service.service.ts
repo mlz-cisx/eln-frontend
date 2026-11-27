@@ -9,9 +9,21 @@ import {
 import {ToastrService} from 'ngx-toastr';
 import {TranslocoService} from '@jsverse/transloco';
 import {EMPTY, Observable, of, Subject, throwError} from 'rxjs';
-import {catchError, defaultIfEmpty, finalize, switchMap, take, timeout} from 'rxjs/operators';
+import {
+  catchError,
+  defaultIfEmpty,
+  finalize,
+  switchMap,
+  take,
+  timeout
+} from 'rxjs/operators';
 import {environment} from '@environments/environment';
 import {AuthService, LogoutService, UserService} from "@app/services";
+
+interface ApiError {
+  detail?: string;
+  message?: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -46,9 +58,42 @@ export class InterceptorService implements HttpInterceptor {
         if (error.status === 401 && this._auth.getToken()) {
           return this.handle401Error(request, next);
         }
-        this._logout.logout();
-        this.toastrService.error(error.message);
-        return EMPTY;
+
+      const fallbackKeys: Record<number, string> = {
+        403: 'httpError.forbidden',
+        404: 'httpError.notFound',
+        413: 'httpError.tooLarge',
+        500: 'errorInterceptor.toastr.error.internalServerError.body',
+      };
+
+      const errorBody: ApiError | undefined =
+        error.error && typeof error.error === 'object'
+          ? (error.error as ApiError)
+          : undefined;
+
+
+      let responseMessage: string | undefined;
+
+      if (error.status === 500) {
+        responseMessage =
+          errorBody?.detail ||
+          (typeof error.error === 'string' ? error.error : undefined);
+      } else {
+        responseMessage =
+          typeof error.error === 'string'
+            ? error.error
+            : errorBody?.message || errorBody?.detail;
+      }
+
+      this.toastrService.error(
+        responseMessage ||
+        this.translocoService.translate(
+          fallbackKeys[error.status] || 'httpError.generic'
+        )
+      );
+
+
+      return EMPTY;
       })
     );
   }

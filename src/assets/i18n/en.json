@@ -1,4 +1,8 @@
 {
+  "httpError.forbidden": "You are not allowed to perform this action.",
+  "httpError.notFound": "The requested resource could not be found.",
+  "httpError.tooLarge": "The content exceeds the maximum allowed size.",
+  "httpError.generic": "Something went wrong. Please try again later.",
   "auth.sessionTimeout": "Session timed out",
   "formInput.select.optgroup.other": "Other results",
   "formInput.select.noMatch": "No match",
