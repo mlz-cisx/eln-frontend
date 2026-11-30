@@ -1,4 +1,4 @@
-import {HttpClient, HttpErrorResponse, HttpParams} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {environment} from '@environments/environment';
 import type {
@@ -18,9 +18,8 @@ import type {
   Version,
 } from '@joeseln/types';
 import {SearchResult} from "@joeseln/types";
-import {catchError, map} from 'rxjs/operators';
+import {map} from 'rxjs/operators';
 import {Observable} from "rxjs";
-import {ErrorserviceService, LogoutService} from "@app/services";
 import {
   ExportFilter
 } from '@app/modules/labbook/components/modals/export_select/export-select.component';
@@ -34,14 +33,11 @@ export class LabbooksService {
   public readonly apiUrl = `${environment.apiUrl}/labbooks/`;
 
 
-  constructor(private readonly httpClient: HttpClient,
-              private readonly errorservice: ErrorserviceService,
-              private logout: LogoutService
-  ) {
+  constructor(private readonly httpClient: HttpClient) {
   }
 
   public getList(params = new HttpParams()): Observable<{ total: number; data: LabBook[] }> {
-    return this.httpClient.get<LabBook[]>(this.apiUrl, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<LabBook[]>(this.apiUrl, {params}).pipe(
       map(data => ({
         total: data.length,
         data: data,
@@ -51,14 +47,14 @@ export class LabbooksService {
 
 
   public add(labbook: LabBookPayload): Observable<LabBook> {
-    return this.httpClient.post<LabBook>(this.apiUrl, labbook).pipe(catchError(err => this.errorservice.handleError(err, this.logout)));
+    return this.httpClient.post<LabBook>(this.apiUrl, labbook);
   }
 
 
 
 
   public get(id: string, params = new HttpParams()): Observable<PrivilegesData<LabBook>> {
-    return this.httpClient.get<Lab_Book>(`${this.apiUrl}${id}`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Lab_Book>(`${this.apiUrl}${id}`, {params}).pipe(
       map(labBook => {
         let privileges = labBook.privileges
         const privilegesData: PrivilegesData<LabBook> = {
@@ -81,27 +77,27 @@ export class LabbooksService {
   }
 
   public restore(id: string): Observable<LabBook> {
-    return this.httpClient.patch<LabBook>(`${this.apiUrl}${id}/restore/`, {}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<LabBook>(`${this.apiUrl}${id}/restore/`, {}).pipe(map(data => data));
   }
 
   public delete(id: string): Observable<LabBook> {
-    return this.httpClient.patch<LabBook>(`${this.apiUrl}${id}/soft_delete/`, {}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<LabBook>(`${this.apiUrl}${id}/soft_delete/`, {}).pipe(map(data => data));
   }
 
   public getElements(id: string): Observable<LabBookElement<any>[]> {
-    return this.httpClient.get<LabBookElement<any>[]>(`${this.apiUrl}${id}/elements/`).pipe(catchError(err => this.errorservice.handleError(err, this.logout)))
+    return this.httpClient.get<LabBookElement<any>[]>(`${this.apiUrl}${id}/elements/`)
   }
 
   public addElement(id: string, element: LabBookElementPayload): Observable<LabBookElement<any>> {
-    return this.httpClient.post<LabBookElement<any>>(`${this.apiUrl}${id}/elements/`, element).pipe(catchError(err => this.errorservice.handleError(err, this.logout)));
+    return this.httpClient.post<LabBookElement<any>>(`${this.apiUrl}${id}/elements/`, element)
   }
 
   public addElementBottom(id: string, element: LabBookElementPayload): Observable<LabBookElement<Note | File | Picture | null>> {
-    return this.httpClient.post<LabBookElement<null>>(`${this.apiUrl}${id}/elements/bottom`, element).pipe(catchError((err: HttpErrorResponse) => this.errorservice.handleError(err, this.logout)));
+    return this.httpClient.post<LabBookElement<null>>(`${this.apiUrl}${id}/elements/bottom`, element)
   }
 
   public addElementToRow(id: string, element: LabBookElementPayload): Observable<LabBookElement<Note | File | Picture | null>> {
-    return this.httpClient.post<LabBookElement<null>>(`${this.apiUrl}${id}/elements/row`, element).pipe(catchError((err: HttpErrorResponse) => this.errorservice.handleError(err, this.logout)));
+    return this.httpClient.post<LabBookElement<null>>(`${this.apiUrl}${id}/elements/row`, element)
   }
 
   public patchElement(id: string, elementId: string, element: LabBookElementPayload): Observable<LabBookElement<any>> {
@@ -113,11 +109,11 @@ export class LabbooksService {
   }
 
   public updateAllElements(id: string, elements: LabBookElementPayload[]): Observable<string[]> {
-    return this.httpClient.put<string[]>(`${this.apiUrl}${id}/elements/update_all/`, elements).pipe(catchError(err => this.errorservice.handleError(err, this.logout)));
+    return this.httpClient.put<string[]>(`${this.apiUrl}${id}/elements/update_all/`, elements)
   }
 
   public history(id: string, params = new HttpParams()): Observable<{ total: number; data: RecentChanges[] }> {
-    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(
       map(data => (
         {
           total: data.length,
@@ -136,7 +132,7 @@ export class LabbooksService {
 
 
   public versions(id: string, params = new HttpParams()): Observable<{ total: number; data: Version[] }> {
-    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(
       map(data => (
         {
           total: data.length,

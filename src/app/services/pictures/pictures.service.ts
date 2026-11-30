@@ -20,9 +20,8 @@ import type {
   Version,
 } from '@joeseln/types';
 import type {Observable} from 'rxjs';
-import {catchError, map} from 'rxjs/operators';
+import {map} from 'rxjs/operators';
 import type {Optional} from 'utility-types';
-import {ErrorserviceService, LogoutService} from "@app/services";
 
 
 @Injectable({
@@ -33,13 +32,11 @@ export class PicturesService
   public readonly apiUrl = `${environment.apiUrl}/pictures/`;
 
 
-  public constructor(private readonly httpClient: HttpClient,
-                     private readonly errorservice: ErrorserviceService,
-                     private logout: LogoutService) {
+  public constructor(private readonly httpClient: HttpClient) {
   }
 
   public getList(params = new HttpParams()): Observable<{ total: number; data: Picture[] }> {
-    return this.httpClient.get<Picture[]>(this.apiUrl, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Picture[]>(this.apiUrl, {params}).pipe(
       map(data => ({
         total: data.length,
         data: data,
@@ -53,7 +50,6 @@ export class PicturesService
     return this.httpClient
       .post<Picture>(this.apiUrl, picture, { params })
       .pipe(
-        catchError(err => this.errorservice.handleError(err, this.logout)),
         map(data => data)
       );
   }
@@ -76,7 +72,7 @@ export class PicturesService
         formData.append(key, val);
       }
     }
-    return this.httpClient.post<Picture>(this.apiUrl, formData, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.post<Picture>(this.apiUrl, formData, {params}).pipe(map(data => data));
   }
 
   public clone(picture: PictureClonePayload, params = new HttpParams()): Observable<Picture> {
@@ -86,14 +82,13 @@ export class PicturesService
         headers: {'Content-Type': 'application/json'}
       })
       .pipe(
-        catchError(err => this.errorservice.handleError(err, this.logout)),
         map(data => data)
       );
   }
 
 
   public get(id: string, params = new HttpParams()): Observable<PrivilegesData<Picture>> {
-    return this.httpClient.get<Pic_with_privileges>(`${this.apiUrl}${id}/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Pic_with_privileges>(`${this.apiUrl}${id}/`, {params}).pipe(
       map(pic => {
         let privileges = pic.privileges
         const privilegesData: PrivilegesData<Picture> = {
@@ -115,15 +110,15 @@ export class PicturesService
   }
 
   public patch(id: string, task: Optional<PicturePayload>, params = new HttpParams()): Observable<Picture> {
-    return this.httpClient.patch<Picture>(`${this.apiUrl}${id}/title/`, {pk: id, ...task}, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<Picture>(`${this.apiUrl}${id}/title/`, {pk: id, ...task}, {params}).pipe(map(data => data));
   }
 
   public patch_content(id: string, task: Optional<PicturePayload>, params = new HttpParams()): Observable<Picture> {
-    return this.httpClient.patch<Picture>(`${this.apiUrl}${id}/canvas_content/`, {pk: id, ...task}, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<Picture>(`${this.apiUrl}${id}/canvas_content/`, {pk: id, ...task}, {params}).pipe(map(data => data));
   }
 
   public get_content(id: string, params = new HttpParams()): Observable<PictureContent> {
-    return this.httpClient.get<PictureContent>(`${this.apiUrl}${id}/canvas_content/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.get<PictureContent>(`${this.apiUrl}${id}/canvas_content/`, {params}).pipe(map(data => data));
   }
 
 
@@ -145,7 +140,7 @@ public restore(
 
 
   public history(id: string, params = new HttpParams()): Observable<{ total: number; data: RecentChanges[] }> {
-    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(
       map(data => (
         {
           total: data.length,
@@ -156,7 +151,7 @@ public restore(
 
 
   public versions(id: string, params = new HttpParams()): Observable<{ total: number; data: Version[] }> {
-    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(
       map(data => (
         {
           total: data.length,

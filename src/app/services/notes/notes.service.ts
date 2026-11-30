@@ -16,8 +16,7 @@ import type {
   Version
 } from '@joeseln/types';
 import type {Observable} from 'rxjs';
-import {catchError, map} from 'rxjs/operators';
-import {ErrorserviceService, LogoutService} from "@app/services";
+import {map} from 'rxjs/operators';
 
 
 @Injectable({
@@ -28,13 +27,11 @@ export class NotesService
   public readonly apiUrl = `${environment.apiUrl}/notes/`;
 
 
-  public constructor(private readonly httpClient: HttpClient,
-                     private readonly errorservice: ErrorserviceService,
-                     private logout: LogoutService) {
+  public constructor(private readonly httpClient: HttpClient) {
   }
 
   public getList(params = new HttpParams()): Observable<{ total: number; data: NoteList[] }> {
-    return this.httpClient.get<Note[]>(this.apiUrl, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Note[]>(this.apiUrl, {params}).pipe(
       map(data => ({
         total: data.length,
         data: data,
@@ -48,7 +45,7 @@ export class NotesService
 
 
   public get(id: string, params = new HttpParams()): Observable<PrivilegesData<Note>> {
-    return this.httpClient.get<Note_with_privileges>(`${this.apiUrl}${id}/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Note_with_privileges>(`${this.apiUrl}${id}/`, {params}).pipe(
       map(note => {
         let privileges = note.privileges
         const privilegesData: PrivilegesData<Note> = {
@@ -62,7 +59,7 @@ export class NotesService
 
 
   public delete(id: string, labbook_pk: string, params = new HttpParams()): Observable<Note> {
-    return this.httpClient.patch<Note>(`${this.apiUrl}${id}/soft_delete/`, {labbook_pk: labbook_pk}, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<Note>(`${this.apiUrl}${id}/soft_delete/`, {labbook_pk: labbook_pk}, {params}).pipe(map(data => data));
   }
 
   public toggle_hidden_delete(id: string, hidden_delete: boolean, params = new HttpParams()): Observable<Note> {
@@ -70,7 +67,7 @@ export class NotesService
   }
 
   public patch(id: string, note: NotePayload, params = new HttpParams()): Observable<Note> {
-    return this.httpClient.patch<Note>(`${this.apiUrl}${id}/`, note, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<Note>(`${this.apiUrl}${id}/`, note, {params}).pipe(map(data => data));
   }
 
   public restore(
@@ -89,7 +86,7 @@ export class NotesService
   }
 
   public history(id: string, params = new HttpParams()): Observable<{ total: number; data: RecentChanges[] }> {
-    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(
       map(data => (
         {
           total: data.length,
@@ -100,7 +97,7 @@ export class NotesService
 
 
   public versions(id: string, params = new HttpParams()): Observable<{ total: number; data: Version[] }> {
-    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(
       map(data => (
         {
           total: data.length,

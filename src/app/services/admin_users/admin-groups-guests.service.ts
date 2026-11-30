@@ -4,8 +4,7 @@ import {environment} from '@environments/environment';
 import type {TableViewService} from '@joeseln/table';
 import type {User,} from '@joeseln/types';
 import type {Observable} from 'rxjs';
-import {catchError, map} from 'rxjs/operators';
-import {ErrorserviceService, LogoutService} from "@app/services";
+import {map} from 'rxjs/operators';
 
 
 @Injectable({
@@ -15,13 +14,11 @@ export class AdminGroupsGuestsService implements TableViewService {
 
   public readonly apiUrl = `${environment.apiUrl}/admin/group/groupguests/`;
 
-  constructor(private readonly httpClient: HttpClient,
-              private readonly errorservice: ErrorserviceService,
-              private logout: LogoutService) {
+  constructor(private readonly httpClient: HttpClient) {
   }
 
   public getList(params = new HttpParams(), customId?: string): Observable<{ total: number; data: User[] }> {
-    return this.httpClient.get<User[]>(`${this.apiUrl}${customId}/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<User[]>(`${this.apiUrl}${customId}/`, {params}).pipe(
       map(data => ({
         total: data.length,
         data: data,
@@ -31,11 +28,11 @@ export class AdminGroupsGuestsService implements TableViewService {
 
 
   public delete(id: string, customId?: string, params = new HttpParams()): Observable<User> {
-    return this.httpClient.patch<User>(`${this.apiUrl}${customId}/${id}/soft_delete/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<User>(`${this.apiUrl}${customId}/${id}/soft_delete/`, {params}).pipe(map(data => data));
   }
 
   public restore(id: string, customId?: string, params = new HttpParams()): Observable<User> {
-    return this.httpClient.patch<User>(`${this.apiUrl}${customId}/${id}/restore/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<User>(`${this.apiUrl}${customId}/${id}/restore/`, {params}).pipe(map(data => data));
   }
 
 }

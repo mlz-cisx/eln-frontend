@@ -1,10 +1,10 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '@environments/environment';
-import {firstValueFrom, Observable, throwError} from 'rxjs';
-import {catchError, map} from 'rxjs/operators';
+import {firstValueFrom, Observable} from 'rxjs';
+import {map} from 'rxjs/operators';
 import type {TokenWithValidity, User} from '@joeseln/types';
-import {AuthService, ErrorserviceService, LogoutService} from '@app/services';
+import {AuthService} from '@app/services';
 import {Router} from "@angular/router";
 import {UserState} from "@app/services/user/user.store";
 import {UserQuery} from "@app/services/user/user.query";
@@ -17,9 +17,7 @@ export class UserService {
   constructor(private readonly httpClient: HttpClient,
               private _auth: AuthService,
               private router: Router,
-              private readonly userQuery: UserQuery,
-              private readonly errorservice: ErrorserviceService,
-              private logout: LogoutService
+              private readonly userQuery: UserQuery
   ) {
 
   }
@@ -29,7 +27,7 @@ export class UserService {
     var data = new FormData()
     data.append('username', payload['username'].trim())
     data.append('password', payload['password'].trim())
-    this.httpClient.post(`${environment.apiUrl}/token`, data).pipe(catchError(err => this.errorservice.handleError(err, this.logout))).subscribe((res: any) => {
+    this.httpClient.post(`${environment.apiUrl}/token`, data).subscribe((res: any) => {
       if (res.access_token) {
         this._auth.setDataInLocalStorage('token', res.access_token)
         this.router.navigate(['/'])
@@ -38,21 +36,22 @@ export class UserService {
   }
 
   public getUserMe(): Observable<User> {
-    return this.httpClient.get<User>(`${environment.apiUrl}/users/me`).pipe(catchError(err => this.errorservice.handleError(err, this.logout)))
+    return this.httpClient.get<User>(`${environment.apiUrl}/users/me`)
   }
 
   public getTransferToken(): Observable<TokenWithValidity> {
-    return this.httpClient.get<TokenWithValidity>(`${environment.apiUrl}/transfer`).pipe(catchError(err => this.errorservice.handleError(err, this.logout)))
+    return this.httpClient.get<TokenWithValidity>(`${environment.apiUrl}/transfer`)
   }
 
 
-  public changePassword(password: string, old_password: string): Observable<any> {
-    return this.httpClient.put<any>(`${environment.apiUrl}/change_password`, {password, old_password}).pipe(catchError(err => {
-      if (err.status === 400) {
-        return throwError(() => err);
-      }
-      return this.errorservice.handleError(err, this.logout);
-    }));
+  public changePassword(
+    password: string,
+    old_password: string
+  ): Observable<any> {
+    return this.httpClient.put<any>(
+      `${environment.apiUrl}/change_password`,
+      {password, old_password}
+    );
   }
 
   public get user$(): Observable<UserState> {

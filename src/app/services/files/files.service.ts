@@ -18,9 +18,8 @@ import type {
   Version
 } from '@joeseln/types';
 import type {Observable} from 'rxjs';
-import {catchError, map} from 'rxjs/operators';
+import {map} from 'rxjs/operators';
 import type {Optional} from 'utility-types';
-import {ErrorserviceService, LogoutService} from "@app/services";
 
 
 @Injectable({
@@ -31,13 +30,11 @@ export class FilesService
   public readonly apiUrl = `${environment.apiUrl}/files/`;
 
 
-  public constructor(private readonly httpClient: HttpClient,
-                     private readonly errorservice: ErrorserviceService,
-                     private logout: LogoutService) {
+  public constructor(private readonly httpClient: HttpClient) {
   }
 
   public getList(params = new HttpParams()): Observable<{ total: number; data: File[] }> {
-    return this.httpClient.get<File[]>(this.apiUrl, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<File[]>(this.apiUrl, {params}).pipe(
       map(data => ({
         total: data.length,
         data: data,
@@ -55,7 +52,7 @@ export class FilesService
       }
       formData.append(key, val);
     }
-    return this.httpClient.post<File>(this.apiUrl, formData, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.post<File>(this.apiUrl, formData, {params}).pipe(map(data => data));
   }
 
   public clone(file: FileClonePayload, params = new HttpParams()): Observable<File> {
@@ -65,7 +62,6 @@ export class FilesService
         headers: {'Content-Type': 'application/json'}
       })
       .pipe(
-        catchError(err => this.errorservice.handleError(err, this.logout)),
         map(data => data)
       );
   }
@@ -77,13 +73,12 @@ export class FilesService
         headers: {'Content-Type': 'application/json'}
       })
       .pipe(
-        catchError(err => this.errorservice.handleError(err, this.logout)),
         map(data => data)
       );
   }
 
   public get(id: string, params = new HttpParams()): Observable<PrivilegesData<File>> {
-    return this.httpClient.get<File_with_privileges>(`${this.apiUrl}${id}`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<File_with_privileges>(`${this.apiUrl}${id}`, {params}).pipe(
       map(file => {
         let privileges = file.privileges
         const privilegesData: PrivilegesData<File> = {
@@ -104,7 +99,7 @@ export class FilesService
   }
 
   public patch(id: string, task: Optional<FilePayload>, params = new HttpParams()): Observable<File> {
-    return this.httpClient.patch<File>(`${this.apiUrl}${id}/`, {pk: id, ...task}, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)), map(data => data));
+    return this.httpClient.patch<File>(`${this.apiUrl}${id}/`, {pk: id, ...task}, {params}).pipe(map(data => data));
   }
 
 public restore(
@@ -124,7 +119,7 @@ public restore(
 
 
   public history(id: string, params = new HttpParams()): Observable<{ total: number; data: RecentChanges[] }> {
-    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<RecentChanges[]>(`${this.apiUrl}${id}/history/`, {params}).pipe(
       map(data => (
         {
           total: data.length,
@@ -135,7 +130,7 @@ public restore(
 
 
   public versions(id: string, params = new HttpParams()): Observable<{ total: number; data: Version[] }> {
-    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(catchError(err => this.errorservice.handleError(err, this.logout)),
+    return this.httpClient.get<Version[]>(`${this.apiUrl}${id}/versions/`, {params}).pipe(
       map(data => (
         {
           total: data.length,
