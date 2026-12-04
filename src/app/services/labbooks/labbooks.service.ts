@@ -168,7 +168,7 @@ export class LabbooksService {
   }
 
   public exportZip(id: string, filter: ExportFilter): Observable<LabBookExport> {
-   const params: Record<string, string | number[]> = {};
+    const params: Record<string, string | number[] | boolean> = {};
     if (filter.containTypes?.length) {
       params['containTypes'] = filter.containTypes;
     }
@@ -178,6 +178,10 @@ export class LabbooksService {
     if (filter.endTime) {
       params['endTime'] = filter.endTime.toISOString();
     }
+    if (!environment.instr_csv_all) {
+      params['not_instr_csv_all'] = true
+    }
+
     return this.httpClient.get<LabBookExport>(`${this.apiUrl}${id}/add_zip_export_task`, {params});
   }
 
