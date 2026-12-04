@@ -140,6 +140,8 @@ export class LabBookDrawBoardFileComponent implements OnInit {
 
   public background_color = '';
 
+  public isInstrumentCsv = false;
+
   public form = this.fb.group<FormFile>({
     file_title: this.fb.control(null, Validators.required),
     file_description: null,
@@ -250,6 +252,12 @@ export class LabBookDrawBoardFileComponent implements OnInit {
     this.initialState.pk = this.element.child_object_id;
   }
 
+  public get showDownloadButton(): boolean {
+    return this.instr_csv_all ||
+      !!this.currentUser?.admin ||
+      !this.isInstrumentCsv;
+  }
+
   public initPrivileges(): void {
     this.preloaded_id = `${this.initialState!.pk}_preloaded_id`;
     this.title_id = `${this.initialState!.pk}_title_id`;
@@ -262,6 +270,12 @@ export class LabBookDrawBoardFileComponent implements OnInit {
       .subscribe(privilegesData => {
 
         this.initialState = {...privilegesData.data}
+
+        this.isInstrumentCsv =
+          this.initialState.created_by?.username === 'instrument' &&
+          this.initialState.name?.toLowerCase().endsWith('.csv');
+
+
         this.form.patchValue(
           {
             file_title: privilegesData.data.title,
