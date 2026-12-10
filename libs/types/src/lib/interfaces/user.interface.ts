@@ -86,3 +86,10 @@ export interface TokenWithValidity {
   access_token: string;
   token_validity: number;
 }
+
+export interface UserTokenInfo {
+  id: string;
+  name: string;
+  created_at: string;
+  expires_at: string;
+}

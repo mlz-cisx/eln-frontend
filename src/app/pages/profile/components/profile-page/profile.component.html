@@ -24,7 +24,49 @@
         </ul>
       </div>
     </div>
-    <div *ngIf="user && !user.oidc_user">
+    <section *ngIf="user && !user.admin" aria-labelledby="tokens-heading">
+      <h5 id="tokens-heading">Personal access tokens</h5>
+      <p>Create a token for API usage.</p>
+      <form [formGroup]="tokenForm" (ngSubmit)="createToken()">
+        <label for="token-name">Token name</label>
+        <input id="token-name" class="form-control" formControlName="name" maxlength="100" required>
+        <label for="token-validity">Validity</label>
+        <select id="token-validity" class="form-control mb-3" formControlName="validityDays" required>
+          <option [ngValue]="7">7 days</option>
+          <option [ngValue]="30">1 month</option>
+          <option [ngValue]="90">3 months</option>
+          <option [ngValue]="365">1 year</option>
+        </select>
+        <button type="submit" class="btn mlzeln-button-big mlzeln-button-primary" [disabled]="tokenForm.invalid || creatingToken || tokensLoading || !!createdToken">
+          {{ creatingToken ? 'Creating…' : 'Create token' }}
+        </button>
+      </form>
+      <div *ngIf="createdToken" class="mt-3 p-3 border rounded" role="status">
+        <p>Copy this token now. It will not be shown again.</p>
+        <label for="created-token">New token</label>
+        <input id="created-token" readonly [value]="createdToken" (focus)="$any($event.target).select()">
+        <div class="d-flex flex-wrap">
+          <button type="button" class="btn mlzeln-button-big mlzeln-button-primary mr-2" (click)="copyToken()">Copy token</button>
+          <button type="button" class="btn mlzeln-button-big mlzeln-button-secondary" (click)="createdToken = ''">Dismiss</button>
+        </div>
+      </div>
+      <p *ngIf="tokensLoading" role="status">Loading tokens…</p>
+      <div *ngIf="tokensError" role="alert">
+        <p>{{ tokensError }}</p>
+        <button type="button" class="btn mlzeln-button-big mlzeln-button-secondary" (click)="loadTokens()">Retry</button>
+      </div>
+      <ul class="text-break" *ngIf="tokens.length">
+        <li *ngFor="let token of tokens" class="py-3">
+          <strong>{{ token.name }}</strong>
+          <p>Created: {{ token.created_at + 'Z' | date:'medium' }}<br>
+            Expires: {{ token.expires_at + 'Z' | date:'medium' }}</p>
+          <button type="button" class="btn mlzeln-button-big mlzeln-button-danger" [disabled]="revokingTokens.has(token.id)" (click)="revokeToken(token)">
+            {{ revokingTokens.has(token.id) ? 'Revoking…' : 'Revoke' }}
+          </button>
+        </li>
+      </ul>
+    </section>
+    <div class="mt-4" *ngIf="user && !user.oidc_user">
       <h5>Password Reset</h5>
       <div *ngIf="user">
         <div>Password must contain at least one lowercase letter, one uppercase

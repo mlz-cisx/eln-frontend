@@ -3,7 +3,7 @@ import {HttpClient} from '@angular/common/http';
 import {environment} from '@environments/environment';
 import {firstValueFrom, Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
-import type {TokenWithValidity, User} from '@joeseln/types';
+import type {TokenWithValidity, User, UserTokenInfo} from '@joeseln/types';
 import {AuthService} from '@app/services';
 import {Router} from "@angular/router";
 import {UserState} from "@app/services/user/user.store";
@@ -37,6 +37,18 @@ export class UserService {
 
   public getUserMe(): Observable<User> {
     return this.httpClient.get<User>(`${environment.apiUrl}/users/me`)
+  }
+
+  public listUserTokens(): Observable<UserTokenInfo[]> {
+    return this.httpClient.get<UserTokenInfo[]>(`${environment.apiUrl}/users/me/tokens`);
+  }
+
+  public createUserToken(name: string, validity_days: number): Observable<UserTokenInfo & {access_token: string}> {
+    return this.httpClient.post<UserTokenInfo & {access_token: string}>(`${environment.apiUrl}/users/me/tokens`, {name, validity_days});
+  }
+
+  public revokeUserToken(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${environment.apiUrl}/users/me/tokens/${encodeURIComponent(id)}`);
   }
 
   public getTransferToken(): Observable<TokenWithValidity> {

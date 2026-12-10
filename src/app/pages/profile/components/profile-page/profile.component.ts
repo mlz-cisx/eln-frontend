@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import {UserService} from "@app/services";
-import { User } from '@joeseln/types';
+import { User, UserTokenInfo } from '@joeseln/types';
 import {UserStore} from "@app/services/user/user.store";
 import {UntypedFormBuilder, UntypedFormGroup, Validators} from '@angular/forms';
 import {UntilDestroy, untilDestroyed} from '@ngneat/until-destroy';
@@ -18,6 +18,77 @@ import {ToastrService} from 'ngx-toastr';
 export class ProfilePageComponent implements OnInit {
   user: User | undefined;
   public loading = false;
+  public tokens: UserTokenInfo[] = [];
+  public tokensLoading = false;
+  public tokensError = '';
+  public creatingToken = false;
+  public revokingTokens = new Set<string>();
+  public createdToken = '';
+  public tokenForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
+    validityDays: [365, [Validators.required, Validators.pattern(/^(7|30|90|365)$/)]],
+  });
+
+  public loadTokens(): void {
+    this.tokensLoading = true;
+    this.tokensError = '';
+    this.user_service.listUserTokens().pipe(untilDestroyed(this)).subscribe({
+      next: tokens => {
+        this.tokens = tokens;
+        this.tokensLoading = false;
+      },
+      error: () => {
+        this.tokensLoading = false;
+        this.tokensError = 'Unable to load tokens. Please try again.';
+      },
+    });
+  }
+
+  public createToken(): void {
+    if (this.tokenForm.invalid || this.creatingToken || this.tokensLoading || this.createdToken) return;
+    this.creatingToken = true;
+    this.user_service.createUserToken(
+      String(this.tokenForm.value.name).trim(), Number(this.tokenForm.value.validityDays)
+    ).pipe(untilDestroyed(this)).subscribe({
+      next: token => {
+        const {id, name, created_at, expires_at, access_token} = token;
+        this.tokens = [...this.tokens, {id, name, created_at, expires_at}];
+        this.createdToken = access_token;
+        this.tokenForm.reset({name: '', validityDays: 365});
+        this.creatingToken = false;
+      },
+      error: () => {
+        this.creatingToken = false;
+        this.toastrService.error('Unable to create token. Please try again.');
+      },
+    });
+  }
+
+  public async copyToken(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.createdToken);
+      this.toastrService.success('Token copied.');
+    } catch {
+      this.toastrService.error('Unable to copy. Select and copy the token manually.');
+    }
+  }
+
+  public revokeToken(token: UserTokenInfo): void {
+    if (this.revokingTokens.has(token.id) || !window.confirm(`Revoke token "${token.name}"? Access will stop immediately.`)) return;
+    this.revokingTokens.add(token.id);
+    this.user_service.revokeUserToken(token.id).pipe(untilDestroyed(this)).subscribe({
+      next: () => {
+        this.tokens = this.tokens.filter(item => item.id !== token.id);
+        this.revokingTokens.delete(token.id);
+        this.createdToken = '';
+      },
+      error: () => {
+        this.revokingTokens.delete(token.id);
+        this.toastrService.error('Unable to revoke token. Please try again.');
+      },
+    });
+  }
+
 
   public form = this.fb.group(
     {
@@ -47,6 +118,9 @@ export class ProfilePageComponent implements OnInit {
       .subscribe(user => {
           this.user = user
           this.userStore.update(() => ({user, loggedIn: Boolean(user)}));
+          if (!user.admin) {
+            this.loadTokens();
+          }
         }
       );
   }

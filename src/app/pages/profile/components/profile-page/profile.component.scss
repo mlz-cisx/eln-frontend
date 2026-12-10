@@ -70,27 +70,4 @@
     margin-bottom: 10px;
     font-size: 1em;
   }
-
-  button {
-    padding: 18px 24px;
-    font-size: 1em;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: none;
-    border-radius: 4px;
-    background-color: $primary-color;
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-
-  button:disabled {
-    background-color: $border-color;
-    cursor: not-allowed;
-  }
-
-  button:hover:not(:disabled) {
-    background-color: $primary-color-hover;
-  }
 }
